@@ -36,75 +36,44 @@
 }
 
 :root {
-  /* Sage & Stone Palette */
-  /* Background: Warm Off-White/Stone */
-  --background: 40 20% 98%; 
-  /* Foreground: Dark Slate */
-  --foreground: 200 20% 20%;
+  /* Vibrant Food Theme Palette */
+  /* Background: Bright Teal from the shared image */
+  --background: 180 100% 30%; 
+  /* Foreground: White for high contrast */
+  --foreground: 0 0% 100%;
 
-  /* Card: White */
-  --card: 0 0% 100%;
-  --card-foreground: 200 20% 20%;
+  /* Card: Semi-transparent White/Stone */
+  --card: 40 20% 98%;
+  --card-foreground: 180 40% 15%;
 
   /* Popover: White */
   --popover: 0 0% 100%;
-  --popover-foreground: 200 20% 20%;
+  --popover-foreground: 180 40% 15%;
 
-  /* Primary: Deep Sage Green */
-  --primary: 150 30% 35%;
+  /* Primary: Vibrant Teal/Aqua */
+  --primary: 180 70% 40%;
   --primary-foreground: 0 0% 100%;
 
-  /* Secondary: Soft Mist/Green Tint */
-  --secondary: 150 20% 94%;
-  --secondary-foreground: 150 40% 25%;
+  /* Secondary: Soft Mint */
+  --secondary: 160 50% 95%;
+  --secondary-foreground: 180 50% 20%;
 
-  /* Muted: Warm Grey */
-  --muted: 40 10% 94%;
-  --muted-foreground: 200 10% 45%;
+  /* Muted: Soft Grey-Teal */
+  --muted: 180 10% 94%;
+  --muted-foreground: 180 20% 40%;
 
-  /* Accent: Soft Clay/Sand */
-  --accent: 30 30% 90%;
-  --accent-foreground: 30 40% 25%;
+  /* Accent: Warm Orange/Yellow from the image assets */
+  --accent: 30 100% 60%;
+  --accent-foreground: 0 0% 100%;
 
-  /* Destructive: Muted Rose */
-  --destructive: 0 50% 60%;
+  /* Destructive: Bright Red */
+  --destructive: 0 80% 60%;
   --destructive-foreground: 0 0% 100%;
 
-  /* Borders: Light Grey */
-  --border: 200 10% 90%;
-  --input: 200 10% 90%;
-  --ring: 150 30% 35%;
-}
-
-.dark {
-  /* Dark Mode: Deep Forest & Slate */
-  --background: 200 20% 10%;
-  --foreground: 40 10% 90%;
-
-  --card: 200 20% 13%;
-  --card-foreground: 40 10% 90%;
-
-  --popover: 200 20% 13%;
-  --popover-foreground: 40 10% 90%;
-
-  --primary: 150 30% 45%; /* Slightly lighter sage for contrast */
-  --primary-foreground: 0 0% 100%;
-
-  --secondary: 150 20% 18%;
-  --secondary-foreground: 150 30% 80%;
-
-  --muted: 200 20% 16%;
-  --muted-foreground: 200 10% 60%;
-
-  --accent: 200 20% 18%;
-  --accent-foreground: 40 10% 90%;
-
-  --destructive: 0 50% 60%;
-  --destructive-foreground: 0 0% 100%;
-
-  --border: 200 20% 20%;
-  --input: 200 20% 20%;
-  --ring: 150 30% 45%;
+  /* Borders: Soft Teal tint */
+  --border: 180 30% 90%;
+  --input: 180 30% 90%;
+  --ring: 180 70% 40%;
 }
 
 @layer base {
@@ -112,7 +81,7 @@
     @apply border-border;
   }
   body {
-    @apply font-sans antialiased bg-background text-foreground selection:bg-primary/20;
+    @apply font-sans antialiased bg-background text-foreground selection:bg-accent/30;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading tracking-tight;

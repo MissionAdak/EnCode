@@ -3,14 +3,15 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, AnimatePresence } from "framer-motion";
-import { Brain, AlertTriangle, HelpCircle, CheckCircle2, ArrowRight, Loader2, Sparkles } from "lucide-react";
+import { Brain, AlertTriangle, HelpCircle, CheckCircle2, ArrowRight, Loader2, Sparkles, Utensils, Search, Heart, ShieldCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { analyzeIngredients, type AnalysisResult } from "@/lib/mock-analyzer";
-import bgImage from "@assets/generated_images/soft_abstract_sage_green_organic_shapes_background.png";
+import foodHero from "@assets/WhatsApp_Image_2025-12-28_at_4.57.59_PM_(1)_1766921575606.jpeg";
+import healthHero from "@assets/WhatsApp_Image_2025-12-28_at_4.57.59_PM_1766921575608.jpeg";
 
 const formSchema = z.object({
   ingredients: z.string().min(3, "Please enter at least a few ingredients"),
@@ -41,178 +42,226 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-background font-sans selection:bg-primary/20 flex flex-col items-center relative overflow-hidden">
-      {/* Background Image Layer */}
-      <div className="absolute inset-0 z-0 opacity-40 pointer-events-none">
-        <img src={bgImage} alt="" className="w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/60 to-background" />
+    <div className="min-h-screen bg-[#008080] font-sans selection:bg-accent/30 flex flex-col items-center relative overflow-x-hidden">
+      {/* Dynamic Background Elements */}
+      <div className="fixed inset-0 z-0 pointer-events-none opacity-20">
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-white rounded-full blur-[120px]" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-accent rounded-full blur-[120px]" />
       </div>
 
-      <main className="container max-w-3xl px-4 py-12 md:py-24 relative z-10 flex flex-col gap-12">
-        {/* Hero Section */}
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="text-center space-y-6"
-        >
-          <div className="inline-flex items-center justify-center p-2 px-4 rounded-full bg-white/50 border border-white/60 shadow-sm backdrop-blur-sm mb-4">
-            <Sparkles className="w-4 h-4 text-primary mr-2" />
-            <span className="text-sm font-medium text-muted-foreground tracking-wide uppercase">Ingredient Co-Pilot</span>
+      <main className="container max-w-6xl px-4 py-8 md:py-16 relative z-10 flex flex-col gap-12">
+        {/* Navigation / Header */}
+        <div className="flex justify-between items-center w-full">
+          <div className="flex items-center gap-2">
+            <div className="bg-white p-2 rounded-xl shadow-lg shadow-black/10">
+              <Utensils className="w-6 h-6 text-[#008080]" />
+            </div>
+            <span className="text-2xl font-heading font-bold text-white tracking-tight">EDBalance</span>
           </div>
-          
-          <h1 className="text-5xl md:text-6xl font-heading font-light tracking-tight text-foreground">
-            Decode your food. <br />
-            <span className="font-semibold text-primary">Without the fear.</span>
-          </h1>
-          
-          <p className="text-lg md:text-xl text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            Paste your ingredients list below. We'll help you understand what actually matters, filtering out the noise so you can decide with confidence.
-          </p>
-        </motion.div>
+          <div className="hidden md:flex items-center gap-6 text-white/80 font-medium">
+            <span className="cursor-pointer hover:text-white transition-colors">How it works</span>
+            <span className="cursor-pointer hover:text-white transition-colors">Resources</span>
+            <Button variant="outline" className="border-white/20 text-white hover:bg-white hover:text-[#008080] rounded-full">Sign In</Button>
+          </div>
+        </div>
 
-        {/* Input Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.8 }}
-          className="w-full"
-        >
-          <Card className="border-0 shadow-xl shadow-primary/5 bg-white/80 backdrop-blur-md overflow-hidden ring-1 ring-black/5">
-            <CardContent className="p-1">
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="relative">
-                  <FormField
-                    control={form.control}
-                    name="ingredients"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormControl>
-                          <Textarea
-                            placeholder="Paste ingredients here (e.g., Whole grain oats, sugar, palm oil...)"
-                            className="min-h-[160px] md:min-h-[200px] resize-none border-0 bg-transparent text-lg p-6 md:p-8 placeholder:text-muted-foreground/50 focus-visible:ring-0"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage className="absolute bottom-4 left-6" />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <div className="absolute bottom-4 right-4">
+        <div className="grid lg:grid-cols-2 gap-12 items-center">
+          {/* Left Side: Content & Action */}
+          <motion.div 
+            initial={{ opacity: 0, x: -30 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8 }}
+            className="space-y-8"
+          >
+            <div className="space-y-4">
+              <h1 className="text-5xl md:text-7xl font-heading font-black text-white leading-[1.1] drop-shadow-sm">
+                HOW TO READ <br />
+                <span className="text-accent underline decoration-white/30">FOOD LABELS</span> <br />
+                <span className="text-4xl md:text-5xl font-light opacity-90">WITHOUT BEING TRICKED</span>
+              </h1>
+              <p className="text-xl text-white/90 max-w-lg leading-relaxed font-medium">
+                Unmask hidden sugars, deceptive serving sizes, and complex additives. We think on your behalf so you can eat with clarity.
+              </p>
+            </div>
+
+            <Card className="border-0 shadow-2xl bg-white/95 backdrop-blur-xl overflow-hidden ring-4 ring-white/10 rounded-3xl">
+              <CardContent className="p-6 md:p-8 space-y-6">
+                <div className="flex items-center gap-3 text-[#008080] font-bold">
+                  <Search className="w-5 h-5" />
+                  <span>START YOUR ANALYSIS</span>
+                </div>
+                
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                    <FormField
+                      control={form.control}
+                      name="ingredients"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormControl>
+                            <Textarea
+                              placeholder="Paste ingredients list here..."
+                              className="min-h-[140px] resize-none border-2 border-[#008080]/10 bg-white text-lg p-4 rounded-2xl focus:border-[#008080] focus:ring-0 transition-all text-slate-800"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
                     <Button 
                       type="submit" 
                       size="lg" 
-                      disabled={isAnalyzing || !form.formState.isDirty}
-                      className="rounded-full px-8 font-medium transition-all duration-300 hover:shadow-lg hover:shadow-primary/20"
+                      disabled={isAnalyzing}
+                      className="w-full h-16 rounded-2xl bg-[#008080] hover:bg-[#006666] text-white text-xl font-bold shadow-xl shadow-[#008080]/20 transition-all active:scale-[0.98]"
                     >
                       {isAnalyzing ? (
                         <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Thinking...
+                          <Loader2 className="mr-3 h-6 w-6 animate-spin" />
+                          Decoding...
                         </>
                       ) : (
                         <>
-                          Analyze <ArrowRight className="ml-2 h-4 w-4" />
+                          REVEAL THE TRUTH <ArrowRight className="ml-3 h-6 w-6" />
                         </>
                       )}
                     </Button>
-                  </div>
-                </form>
-              </Form>
-            </CardContent>
-          </Card>
-        </motion.div>
+                  </form>
+                </Form>
+              </CardContent>
+            </Card>
+
+            <div className="flex gap-4 pt-4">
+              <div className="flex items-center gap-2 text-white/80 bg-white/10 px-4 py-2 rounded-full backdrop-blur-sm">
+                <Heart className="w-4 h-4 fill-accent text-accent" />
+                <span className="text-sm font-bold">Health-First</span>
+              </div>
+              <div className="flex items-center gap-2 text-white/80 bg-white/10 px-4 py-2 rounded-full backdrop-blur-sm">
+                <ShieldCheck className="w-4 h-4 text-white" />
+                <span className="text-sm font-bold">100% Honest</span>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Right Side: Visual Hero */}
+          <motion.div
+            initial={{ opacity: 0, x: 30 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="relative hidden lg:block"
+          >
+            <div className="relative z-10 rounded-[2.5rem] overflow-hidden shadow-2xl ring-8 ring-white/10">
+              <img src={foodHero} alt="How to read food labels" className="w-full aspect-square object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+              <div className="absolute bottom-8 left-8 right-8">
+                <p className="text-white text-2xl font-bold leading-tight italic">
+                  "The most dangerous ingredients are the ones you can't pronounce."
+                </p>
+              </div>
+            </div>
+            
+            {/* Decorative Floating Element */}
+            <motion.div 
+              animate={{ y: [0, -10, 0] }}
+              transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
+              className="absolute -top-6 -right-6 z-20 w-48 h-48 rounded-3xl overflow-hidden shadow-2xl ring-4 ring-white/20 rotate-6"
+            >
+              <img src={healthHero} alt="Health balance" className="w-full h-full object-cover" />
+            </motion.div>
+          </motion.div>
+        </div>
 
         {/* Results Section */}
         <AnimatePresence mode="wait">
           {result && (
             <motion.div
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 20 }}
-              transition={{ duration: 0.6, ease: "easeOut" }}
-              className="grid gap-6 md:gap-8 w-full"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="w-full max-w-4xl mx-auto"
             >
-              <div className="flex items-center justify-between pb-2 border-b border-border/60">
-                <h3 className="text-2xl font-heading text-foreground">Analysis</h3>
-                <span className="text-sm text-muted-foreground">Based on provided text</span>
-              </div>
-
-              {/* 🧠 What matters here */}
-              <div className="grid gap-4">
-                <div className="flex items-start gap-4">
-                  <div className="p-3 rounded-2xl bg-primary/10 text-primary shrink-0 mt-1">
-                    <Brain className="w-6 h-6" />
+              <Card className="border-0 shadow-2xl bg-white rounded-[3rem] overflow-hidden">
+                <CardContent className="p-8 md:p-12 space-y-12">
+                  <div className="text-center space-y-2">
+                    <h2 className="text-4xl font-black text-[#008080]">THE BREAKDOWN</h2>
+                    <div className="h-1.5 w-24 bg-accent mx-auto rounded-full" />
                   </div>
-                  <div className="space-y-3">
-                    <h4 className="text-xl font-medium text-foreground">What matters here</h4>
-                    <div className="space-y-2">
-                      {result.whatMatters.map((item, i) => (
-                        <p key={i} className="text-muted-foreground leading-relaxed">{item}</p>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
 
-              {/* ⚠️ Things to be aware of */}
-              {result.thingsAware.length > 0 && (
-                <div className="grid gap-4">
-                  <div className="flex items-start gap-4">
-                    <div className="p-3 rounded-2xl bg-orange-100 text-orange-600 shrink-0 mt-1 dark:bg-orange-900/30 dark:text-orange-400">
-                      <AlertTriangle className="w-6 h-6" />
-                    </div>
-                    <div className="space-y-3">
-                      <h4 className="text-xl font-medium text-foreground">Things to be aware of</h4>
-                      <div className="space-y-2">
-                         {result.thingsAware.map((item, i) => (
-                          <p key={i} className="text-muted-foreground leading-relaxed">{item}</p>
+                  <div className="grid md:grid-cols-3 gap-8">
+                    {/* 🧠 What matters here */}
+                    <div className="space-y-4">
+                      <div className="w-14 h-14 rounded-2xl bg-[#008080]/10 flex items-center justify-center text-[#008080]">
+                        <Brain className="w-8 h-8" />
+                      </div>
+                      <h3 className="text-xl font-bold text-slate-900">What matters here</h3>
+                      <div className="space-y-3">
+                        {result.whatMatters.map((item, i) => (
+                          <div key={i} className="flex gap-2">
+                            <div className="w-1.5 h-1.5 rounded-full bg-[#008080] mt-2 shrink-0" />
+                            <p className="text-slate-600 text-sm leading-relaxed">{item}</p>
+                          </div>
                         ))}
                       </div>
                     </div>
-                  </div>
-                </div>
-              )}
 
-              {/* ❓ What is uncertain */}
-              {result.uncertain.length > 0 && (
-                <div className="grid gap-4">
-                  <div className="flex items-start gap-4">
-                    <div className="p-3 rounded-2xl bg-blue-100 text-blue-600 shrink-0 mt-1 dark:bg-blue-900/30 dark:text-blue-400">
-                      <HelpCircle className="w-6 h-6" />
+                    {/* ⚠️ Things to be aware of */}
+                    <div className="space-y-4">
+                      <div className="w-14 h-14 rounded-2xl bg-orange-100 flex items-center justify-center text-orange-600">
+                        <AlertTriangle className="w-8 h-8" />
+                      </div>
+                      <h3 className="text-xl font-bold text-slate-900">Be aware of</h3>
+                      <div className="space-y-3">
+                        {result.thingsAware.map((item, i) => (
+                          <div key={i} className="flex gap-2">
+                            <div className="w-1.5 h-1.5 rounded-full bg-orange-500 mt-2 shrink-0" />
+                            <p className="text-slate-600 text-sm leading-relaxed">{item}</p>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                    <div className="space-y-3">
-                      <h4 className="text-xl font-medium text-foreground">What is uncertain</h4>
-                      <div className="space-y-2">
+
+                    {/* ❓ What is uncertain */}
+                    <div className="space-y-4">
+                      <div className="w-14 h-14 rounded-2xl bg-blue-100 flex items-center justify-center text-blue-600">
+                        <HelpCircle className="w-8 h-8" />
+                      </div>
+                      <h3 className="text-xl font-bold text-slate-900">The unknowns</h3>
+                      <div className="space-y-3">
                         {result.uncertain.map((item, i) => (
-                          <p key={i} className="text-muted-foreground leading-relaxed">{item}</p>
+                          <div key={i} className="flex gap-2">
+                            <div className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2 shrink-0" />
+                            <p className="text-slate-600 text-sm leading-relaxed">{item}</p>
+                          </div>
                         ))}
                       </div>
                     </div>
                   </div>
-                </div>
-              )}
 
-              {/* ✅ Bottom-line guidance */}
-              <Card className="bg-secondary/30 border-secondary border overflow-hidden mt-4">
-                <CardContent className="p-6 md:p-8 flex flex-col md:flex-row gap-6 items-start md:items-center">
-                  <div className="p-4 rounded-full bg-white shadow-sm text-primary shrink-0">
-                    <CheckCircle2 className="w-8 h-8" />
-                  </div>
-                  <div className="space-y-2">
-                    <h4 className="text-lg font-semibold text-primary-foreground/90 uppercase tracking-wide text-xs">Bottom-line guidance</h4>
-                    <p className="text-xl md:text-2xl font-heading font-medium text-foreground leading-snug">
-                      {result.guidance}
-                    </p>
+                  <div className="pt-8 border-t border-slate-100">
+                    <div className="bg-secondary p-8 rounded-[2rem] flex flex-col md:flex-row gap-8 items-center text-center md:text-left">
+                      <div className="w-20 h-20 bg-white rounded-full shadow-lg flex items-center justify-center text-[#008080] shrink-0">
+                        <CheckCircle2 className="w-10 h-10" />
+                      </div>
+                      <div className="space-y-2">
+                        <span className="text-[#008080] font-black text-xs uppercase tracking-[0.2em]">Our Verdict</span>
+                        <p className="text-2xl font-bold text-slate-900 leading-tight">
+                          {result.guidance}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
-
             </motion.div>
           )}
         </AnimatePresence>
       </main>
+
+      {/* Footer */}
+      <footer className="mt-auto py-12 text-white/40 text-sm font-medium">
+        © 2025 EDBalance • Your Intelligent Health Co-Pilot
+      </footer>
     </div>
   );
 }
