@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { analyzeIngredients, type AnalysisResult } from "@/lib/mock-analyzer";
+import { VoiceAgent } from "@/components/voice-agent";
 import foodHero from "@assets/WhatsApp_Image_2025-12-28_at_4.57.59_PM_(1)_1766921575606.jpeg";
 import healthHero from "@assets/WhatsApp_Image_2025-12-28_at_4.57.59_PM_1766921575608.jpeg";
 
@@ -51,6 +52,11 @@ export default function Home() {
     setIsModalOpen(true);
   };
 
+  const handleVoiceTranscript = (text: string) => {
+    form.setValue("ingredients", text);
+    form.handleSubmit(onSubmit)();
+  };
+
   return (
     <div className="min-h-screen bg-[#008080] font-sans selection:bg-accent/30 flex flex-col items-center relative overflow-x-hidden">
       {/* Dynamic Background Elements */}
@@ -61,13 +67,19 @@ export default function Home() {
 
       <main className="container max-w-6xl px-4 py-8 md:py-16 relative z-10 flex flex-col gap-12">
         {/* Navigation / Header */}
-        <div className="flex justify-between items-center w-full">
+        <div className="flex flex-col md:flex-row justify-between items-center w-full gap-6">
           <div className="flex items-center gap-2 cursor-pointer" onClick={() => window.location.reload()}>
             <div className="bg-white p-2 rounded-xl shadow-lg shadow-black/10">
               <Utensils className="w-6 h-6 text-[#008080]" />
             </div>
             <span className="text-2xl font-heading font-bold text-white tracking-tight">EDBalance</span>
           </div>
+
+          {/* Voice Agent Integrated into Header area for accessibility */}
+          <div className="w-full md:w-auto">
+            <VoiceAgent onTranscript={handleVoiceTranscript} />
+          </div>
+
           <div className="hidden md:flex items-center gap-6 text-white/80 font-medium">
             <span 
               className="cursor-pointer hover:text-white transition-colors"
