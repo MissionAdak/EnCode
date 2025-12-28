@@ -1,68 +1,106 @@
 
 export interface AnalysisResult {
-  whatMatters: string[];
-  thingsAware: string[];
-  uncertain: string[];
+  friendlyAdvice: string;
   guidance: string;
 }
 
-const INGREDIENT_KNOWLEDGE: Record<string, { impact: string, aware?: string, uncertain?: string, clean: boolean }> = {
-  "sugar": { impact: "Added sugar spikes blood glucose levels and can lead to energy crashes.", aware: "High consumption is linked to metabolic issues.", clean: false },
-  "palm oil": { impact: "Contains high saturated fat levels.", aware: "Sustainability and heart health concerns.", clean: false },
-  "whole oats": { impact: "Excellent source of complex carbs and beta-glucan fiber.", clean: true },
-  "almonds": { impact: "Provides healthy monounsaturated fats and protein.", clean: true },
-  "egg whites": { impact: "High-quality protein source for muscle repair.", clean: true },
-  "red 40": { impact: "Artificial colorant with no nutritional value.", uncertain: "Debated links to hyperactivity in children.", clean: false },
-  "high fructose corn syrup": { impact: "Concentrated fructose that bypasses normal metabolic signals.", aware: "Strongly linked to insulin resistance.", clean: false },
-  "sodium phosphate": { impact: "Used as a preservative and texture enhancer.", aware: "High phosphorus intake can impact kidney health over time.", clean: false },
-  "dates": { impact: "Natural sweetener with fiber and minerals.", clean: true },
-  "kale": { impact: "Nutrient-dense leafy green rich in Vitamin K.", clean: true },
-  "avocado": { impact: "Source of healthy fats and potassium.", clean: true }
+const INGREDIENT_KNOWLEDGE: Record<string, { impact: string, simpleTerm: string, clean: boolean }> = {
+  "sugar": { 
+    simpleTerm: "sweetener",
+    impact: "It's a quick source of energy, but having too much can sometimes lead to little energy crashes later in the day.",
+    clean: false 
+  },
+  "palm oil": { 
+    simpleTerm: "vegetable oil",
+    impact: "It helps things stay fresh longer, but it's a bit heavy on the heart if we have it every day.",
+    clean: false 
+  },
+  "whole oats": { 
+    simpleTerm: "healthy grains",
+    impact: "These are wonderful for giving you steady energy and keeping your tummy happy.",
+    clean: true 
+  },
+  "almonds": { 
+    simpleTerm: "nuts",
+    impact: "They provide great healthy fats and protein that help you feel strong.",
+    clean: true 
+  },
+  "egg whites": { 
+    simpleTerm: "protein",
+    impact: "This is a clean way to get the protein your body needs to repair itself.",
+    clean: true 
+  },
+  "red 40": { 
+    simpleTerm: "artificial color",
+    impact: "It makes things look bright, but our bodies don't really need it, and some people find it makes them feel a bit restless.",
+    clean: false 
+  },
+  "high fructose corn syrup": { 
+    simpleTerm: "concentrated syrup",
+    impact: "It's very sweet, but it can be a little confusing for our body's natural hunger signals if we have it often.",
+    clean: false 
+  },
+  "sodium phosphate": { 
+    simpleTerm: "texture salt",
+    impact: "It keeps the texture nice, but it's best to keep an eye on it as too much can be a lot for our kidneys to process over time.",
+    clean: false 
+  },
+  "dates": { 
+    simpleTerm: "natural fruit sweetener",
+    impact: "These are a lovely way to add sweetness while still getting good fiber and minerals.",
+    clean: true 
+  },
+  "kale": { 
+    simpleTerm: "leafy green",
+    impact: "It's packed with vitamins that help your body stay resilient and healthy.",
+    clean: true 
+  }
 };
 
 export async function analyzeIngredients(text: string): Promise<AnalysisResult> {
   await new Promise(resolve => setTimeout(resolve, 1500));
   const lowerText = text.toLowerCase();
   
-  const whatMatters: string[] = [];
-  const thingsAware: string[] = [];
-  const uncertain: string[] = [];
+  const adviceParts: string[] = [];
   let cleanPoints = 0;
   let processedPoints = 0;
 
   Object.entries(INGREDIENT_KNOWLEDGE).forEach(([ing, info]) => {
     if (lowerText.includes(ing)) {
-      whatMatters.push(`${ing.charAt(0).toUpperCase() + ing.slice(1)}: ${info.impact}`);
-      if (info.aware) thingsAware.push(info.aware);
-      if (info.uncertain) uncertain.push(info.uncertain);
-      if (info.clean) cleanPoints++; else processedPoints++;
+      if (!info.clean) {
+        adviceParts.push(info.impact);
+        processedPoints++;
+      } else {
+        cleanPoints++;
+      }
     }
   });
 
-  // Fallback if no keywords found
-  if (whatMatters.length === 0) {
-    return {
-      whatMatters: ["General Composition: This product seems to have a mix of standard ingredients."],
-      thingsAware: ["Moderation: As with any processed food, variety in your diet is key."],
-      uncertain: [],
-      guidance: "This looks like a standard option. Enjoy it in moderation as part of a balanced diet."
-    };
+  // Building the friendly advice
+  let friendlyAdvice = "Thanks for sharing this with me. Let me explain what's inside in a simple way.\n\n";
+  
+  if (adviceParts.length > 0) {
+    friendlyAdvice += adviceParts.join(" ") + "\n\n";
+  } else if (cleanPoints > 0) {
+    friendlyAdvice += "Everything here looks really wholesome and kind to your body.\n\n";
+  } else {
+    friendlyAdvice += "It looks like a fairly standard mix of ingredients. Nothing to worry about, just good to be mindful of how it makes you feel.\n\n";
   }
 
-  // Dynamic Guidance Logic
+  friendlyAdvice += "Remember, having something like this occasionally is perfectly okay. It's all about finding a gentle balance that works for you.";
+
+  // Dynamic Guidance (The Verdict)
   let guidance = "";
   if (cleanPoints > processedPoints) {
-    guidance = "This is a high-quality, nutrient-dense choice. It's excellent as a regular part of your healthy diet.";
+    guidance = "This looks like a really nurturing choice for your body. Enjoy it!";
   } else if (processedPoints > 0 && cleanPoints === 0) {
-    guidance = "This product is highly processed with several additives. It's best reserved for rare occasions.";
+    guidance = "This one is a bit more processed, so maybe keep it as a special treat once in a while.";
   } else {
-    guidance = "This is a middle-of-the-road choice. It has some nutritional value but also contains processed elements, so enjoy it occasionally.";
+    guidance = "This is a nice middle-ground option. Enjoying it sometimes is a great way to stay balanced.";
   }
 
   return {
-    whatMatters: whatMatters.slice(0, 3),
-    thingsAware: Array.from(new Set(thingsAware)).slice(0, 2),
-    uncertain: Array.from(new Set(uncertain)).slice(0, 1),
+    friendlyAdvice,
     guidance
   };
 }

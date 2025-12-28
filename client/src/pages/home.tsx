@@ -285,67 +285,23 @@ export default function Home() {
               <Card className="border-0 shadow-2xl bg-white rounded-[3rem] overflow-hidden">
                 <CardContent className="p-8 md:p-12 space-y-12">
                   <div className="text-center space-y-2">
-                    <h2 className="text-4xl font-black text-[#008080]">THE BREAKDOWN</h2>
+                    <h2 className="text-4xl font-black text-[#008080]">A GENTLE LOOK INSIDE</h2>
                     <div className="h-1.5 w-24 bg-accent mx-auto rounded-full" />
                   </div>
 
-                  <div className="grid md:grid-cols-3 gap-8">
-                    {/* 🧠 What matters here */}
-                    <div className="space-y-4">
-                      <div className="w-14 h-14 rounded-2xl bg-[#008080]/10 flex items-center justify-center text-[#008080]">
-                        <Brain className="w-8 h-8" />
-                      </div>
-                      <h3 className="text-xl font-bold text-slate-900">What matters here</h3>
-                      <div className="space-y-3">
-                        {result.whatMatters.map((item, i) => (
-                          <div key={i} className="flex gap-2">
-                            <div className="w-1.5 h-1.5 rounded-full bg-[#008080] mt-2 shrink-0" />
-                            <p className="text-slate-600 text-sm leading-relaxed">{item}</p>
-                          </div>
-                        ))}
-                      </div>
+                  <div className="max-w-2xl mx-auto space-y-8">
+                    <div className="bg-[#008080]/5 p-8 rounded-[2.5rem] border border-[#008080]/10">
+                      <p className="text-slate-700 text-xl leading-relaxed whitespace-pre-wrap font-medium">
+                        {result.friendlyAdvice}
+                      </p>
                     </div>
 
-                    {/* ⚠️ Things to be aware of */}
-                    <div className="space-y-4">
-                      <div className="w-14 h-14 rounded-2xl bg-orange-100 flex items-center justify-center text-orange-600">
-                        <AlertTriangle className="w-8 h-8" />
-                      </div>
-                      <h3 className="text-xl font-bold text-slate-900">Be aware of</h3>
-                      <div className="space-y-3">
-                        {result.thingsAware.map((item, i) => (
-                          <div key={i} className="flex gap-2">
-                            <div className="w-1.5 h-1.5 rounded-full bg-orange-500 mt-2 shrink-0" />
-                            <p className="text-slate-600 text-sm leading-relaxed">{item}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* ❓ What is uncertain */}
-                    <div className="space-y-4">
-                      <div className="w-14 h-14 rounded-2xl bg-blue-100 flex items-center justify-center text-blue-600">
-                        <HelpCircle className="w-8 h-8" />
-                      </div>
-                      <h3 className="text-xl font-bold text-slate-900">The unknowns</h3>
-                      <div className="space-y-3">
-                        {result.uncertain.map((item, i) => (
-                          <div key={i} className="flex gap-2">
-                            <div className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2 shrink-0" />
-                            <p className="text-slate-600 text-sm leading-relaxed">{item}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-8 border-t border-slate-100">
-                    <div className="bg-secondary p-8 rounded-[2rem] flex flex-col md:flex-row gap-8 items-center text-center md:text-left">
+                    <div className="bg-secondary p-8 rounded-[2.5rem] flex flex-col md:flex-row gap-8 items-center text-center md:text-left shadow-sm">
                       <div className="w-20 h-20 bg-white rounded-full shadow-lg flex items-center justify-center text-[#008080] shrink-0">
-                        <CheckCircle2 className="w-10 h-10" />
+                        <Heart className="w-10 h-10 fill-accent text-accent" />
                       </div>
                       <div className="space-y-2">
-                        <span className="text-[#008080] font-black text-xs uppercase tracking-[0.2em]">Our Verdict</span>
+                        <span className="text-[#008080] font-black text-xs uppercase tracking-[0.2em]">Our Thought</span>
                         <p className="text-2xl font-bold text-slate-900 leading-tight">
                           {result.guidance}
                         </p>
