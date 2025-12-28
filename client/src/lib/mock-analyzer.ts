@@ -6,66 +6,63 @@ export interface AnalysisResult {
   guidance: string;
 }
 
-const SAMPLE_RESPONSES: Record<string, AnalysisResult> = {
-  default: {
-    whatMatters: [
-      "High Sugar Content: The second ingredient is added sugar, which spikes blood glucose.",
-      "Whole Grains: The primary ingredient is whole oats, providing beneficial fiber."
-    ],
-    thingsAware: [
-      "Artificial Flavors: Contains unspecified flavoring agents.",
-      "Palm Oil: High in saturated fats and raises sustainability concerns."
-    ],
-    uncertain: [
-      "Carrageenan: Some studies suggest inflammation risk, but regulatory bodies consider it safe in moderation."
-    ],
-    guidance: "This is okay as an occasional treat due to the sugar content, but not ideal for an everyday breakfast."
-  },
-  clean: {
-    whatMatters: [
-      "Simple, Whole Ingredients: Everything listed is a recognizable, whole food.",
-      "High Protein: Almonds and egg whites provide substantial satiety."
-    ],
-    thingsAware: [
-      "Calorie Density: Healthy fats from nuts are calorie-dense, so portion control matters."
-    ],
-    uncertain: [],
-    guidance: "A great everyday option. Balanced macronutrients and clean ingredients make this a healthy staple."
-  },
-  processed: {
-    whatMatters: [
-      "Ultra-Processed Profile: Contains multiple emulsifiers and preservatives.",
-      "Refined Carbs: Enriched flour lacks the fiber and nutrients of whole grains."
-    ],
-    thingsAware: [
-      "Sodium: Contains high levels of sodium phosphate.",
-      "High Fructose Corn Syrup: A concentrated sugar source linked to metabolic issues."
-    ],
-    uncertain: [
-      "Red 40: Behavioral effects in children are debated, but some prefer to avoid it."
-    ],
-    guidance: "Best limited. The high degree of processing and additives suggests this should be a rare indulgence rather than a regular meal."
-  }
+const INGREDIENT_KNOWLEDGE: Record<string, { impact: string, aware?: string, uncertain?: string, clean: boolean }> = {
+  "sugar": { impact: "Added sugar spikes blood glucose levels and can lead to energy crashes.", aware: "High consumption is linked to metabolic issues.", clean: false },
+  "palm oil": { impact: "Contains high saturated fat levels.", aware: "Sustainability and heart health concerns.", clean: false },
+  "whole oats": { impact: "Excellent source of complex carbs and beta-glucan fiber.", clean: true },
+  "almonds": { impact: "Provides healthy monounsaturated fats and protein.", clean: true },
+  "egg whites": { impact: "High-quality protein source for muscle repair.", clean: true },
+  "red 40": { impact: "Artificial colorant with no nutritional value.", uncertain: "Debated links to hyperactivity in children.", clean: false },
+  "high fructose corn syrup": { impact: "Concentrated fructose that bypasses normal metabolic signals.", aware: "Strongly linked to insulin resistance.", clean: false },
+  "sodium phosphate": { impact: "Used as a preservative and texture enhancer.", aware: "High phosphorus intake can impact kidney health over time.", clean: false },
+  "dates": { impact: "Natural sweetener with fiber and minerals.", clean: true },
+  "kale": { impact: "Nutrient-dense leafy green rich in Vitamin K.", clean: true },
+  "avocado": { impact: "Source of healthy fats and potassium.", clean: true }
 };
 
 export async function analyzeIngredients(text: string): Promise<AnalysisResult> {
-  // Simulate network delay
   await new Promise(resolve => setTimeout(resolve, 1500));
-
   const lowerText = text.toLowerCase();
-
-  if (lowerText.includes("sugar") || lowerText.includes("syrup") || lowerText.includes("fructose")) {
-    return SAMPLE_RESPONSES.default;
-  }
   
-  if (lowerText.includes("almond") || lowerText.includes("oats") || lowerText.includes("dates")) {
-    return SAMPLE_RESPONSES.clean;
-  }
-  
-  if (lowerText.includes("red 40") || lowerText.includes("phosphate") || lowerText.includes("enriched")) {
-    return SAMPLE_RESPONSES.processed;
+  const whatMatters: string[] = [];
+  const thingsAware: string[] = [];
+  const uncertain: string[] = [];
+  let cleanPoints = 0;
+  let processedPoints = 0;
+
+  Object.entries(INGREDIENT_KNOWLEDGE).forEach(([ing, info]) => {
+    if (lowerText.includes(ing)) {
+      whatMatters.push(`${ing.charAt(0).toUpperCase() + ing.slice(1)}: ${info.impact}`);
+      if (info.aware) thingsAware.push(info.aware);
+      if (info.uncertain) uncertain.push(info.uncertain);
+      if (info.clean) cleanPoints++; else processedPoints++;
+    }
+  });
+
+  // Fallback if no keywords found
+  if (whatMatters.length === 0) {
+    return {
+      whatMatters: ["General Composition: This product seems to have a mix of standard ingredients."],
+      thingsAware: ["Moderation: As with any processed food, variety in your diet is key."],
+      uncertain: [],
+      guidance: "This looks like a standard option. Enjoy it in moderation as part of a balanced diet."
+    };
   }
 
-  // Fallback for short or empty text just to show something valid
-  return SAMPLE_RESPONSES.default;
+  // Dynamic Guidance Logic
+  let guidance = "";
+  if (cleanPoints > processedPoints) {
+    guidance = "This is a high-quality, nutrient-dense choice. It's excellent as a regular part of your healthy diet.";
+  } else if (processedPoints > 0 && cleanPoints === 0) {
+    guidance = "This product is highly processed with several additives. It's best reserved for rare occasions.";
+  } else {
+    guidance = "This is a middle-of-the-road choice. It has some nutritional value but also contains processed elements, so enjoy it occasionally.";
+  }
+
+  return {
+    whatMatters: whatMatters.slice(0, 3),
+    thingsAware: Array.from(new Set(thingsAware)).slice(0, 2),
+    uncertain: Array.from(new Set(uncertain)).slice(0, 1),
+    guidance
+  };
 }
