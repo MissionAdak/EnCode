@@ -4,11 +4,13 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, AnimatePresence } from "framer-motion";
 import { Brain, AlertTriangle, HelpCircle, CheckCircle2, ArrowRight, Loader2, Sparkles, Utensils, Search, Heart, ShieldCheck } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { analyzeIngredients, type AnalysisResult } from "@/lib/mock-analyzer";
 import foodHero from "@assets/WhatsApp_Image_2025-12-28_at_4.57.59_PM_(1)_1766921575606.jpeg";
 import healthHero from "@assets/WhatsApp_Image_2025-12-28_at_4.57.59_PM_1766921575608.jpeg";
@@ -20,6 +22,9 @@ const formSchema = z.object({
 export default function Home() {
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalType, setModalType] = useState<"how-it-works" | "resources" | "signin" | null>(null);
+  const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -41,6 +46,11 @@ export default function Home() {
     }
   }
 
+  const handleNavClick = (type: "how-it-works" | "resources" | "signin") => {
+    setModalType(type);
+    setIsModalOpen(true);
+  };
+
   return (
     <div className="min-h-screen bg-[#008080] font-sans selection:bg-accent/30 flex flex-col items-center relative overflow-x-hidden">
       {/* Dynamic Background Elements */}
@@ -52,16 +62,32 @@ export default function Home() {
       <main className="container max-w-6xl px-4 py-8 md:py-16 relative z-10 flex flex-col gap-12">
         {/* Navigation / Header */}
         <div className="flex justify-between items-center w-full">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 cursor-pointer" onClick={() => window.location.reload()}>
             <div className="bg-white p-2 rounded-xl shadow-lg shadow-black/10">
               <Utensils className="w-6 h-6 text-[#008080]" />
             </div>
             <span className="text-2xl font-heading font-bold text-white tracking-tight">EDBalance</span>
           </div>
           <div className="hidden md:flex items-center gap-6 text-white/80 font-medium">
-            <span className="cursor-pointer hover:text-white transition-colors">How it works</span>
-            <span className="cursor-pointer hover:text-white transition-colors">Resources</span>
-            <Button variant="outline" className="border-white/20 text-white hover:bg-white hover:text-[#008080] rounded-full">Sign In</Button>
+            <span 
+              className="cursor-pointer hover:text-white transition-colors"
+              onClick={() => handleNavClick("how-it-works")}
+            >
+              How it works
+            </span>
+            <span 
+              className="cursor-pointer hover:text-white transition-colors"
+              onClick={() => handleNavClick("resources")}
+            >
+              Resources
+            </span>
+            <Button 
+              variant="outline" 
+              className="border-white/20 text-white hover:bg-white hover:text-[#008080] rounded-full"
+              onClick={() => handleNavClick("signin")}
+            >
+              Sign In
+            </Button>
           </div>
         </div>
 
@@ -80,7 +106,7 @@ export default function Home() {
                 <span className="text-4xl md:text-5xl font-light opacity-90">WITHOUT BEING TRICKED</span>
               </h1>
               <p className="text-xl text-white/90 max-w-lg leading-relaxed font-medium">
-                Unmask hidden sugars, deceptive serving sizes, and complex additives. We think on your behalf so you can eat with clarity.
+                Unmask hidden sugars, deceptive serving sizes, and complex additives. We think on your behalf so you can decide with confidence.
               </p>
             </div>
 
@@ -133,11 +159,17 @@ export default function Home() {
             </Card>
 
             <div className="flex gap-4 pt-4">
-              <div className="flex items-center gap-2 text-white/80 bg-white/10 px-4 py-2 rounded-full backdrop-blur-sm">
+              <div 
+                className="flex items-center gap-2 text-white/80 bg-white/10 px-4 py-2 rounded-full backdrop-blur-sm cursor-pointer hover:bg-white/20 transition-all"
+                onClick={() => toast({ title: "Health-First Approach", description: "Our algorithms prioritize nutritional density and ingredient transparency above all else." })}
+              >
                 <Heart className="w-4 h-4 fill-accent text-accent" />
                 <span className="text-sm font-bold">Health-First</span>
               </div>
-              <div className="flex items-center gap-2 text-white/80 bg-white/10 px-4 py-2 rounded-full backdrop-blur-sm">
+              <div 
+                className="flex items-center gap-2 text-white/80 bg-white/10 px-4 py-2 rounded-full backdrop-blur-sm cursor-pointer hover:bg-white/20 transition-all"
+                onClick={() => toast({ title: "Honesty Guarantee", description: "We use independent scientific research to identify additives and their known health impacts." })}
+              >
                 <ShieldCheck className="w-4 h-4 text-white" />
                 <span className="text-sm font-bold">100% Honest</span>
               </div>
@@ -151,8 +183,8 @@ export default function Home() {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="relative hidden lg:block"
           >
-            <div className="relative z-10 rounded-[2.5rem] overflow-hidden shadow-2xl ring-8 ring-white/10">
-              <img src={foodHero} alt="How to read food labels" className="w-full aspect-square object-cover" />
+            <div className="relative z-10 rounded-[2.5rem] overflow-hidden shadow-2xl ring-8 ring-white/10 group cursor-help">
+              <img src={foodHero} alt="How to read food labels" className="w-full aspect-square object-cover transition-transform duration-700 group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
               <div className="absolute bottom-8 left-8 right-8">
                 <p className="text-white text-2xl font-bold leading-tight italic">
@@ -165,7 +197,8 @@ export default function Home() {
             <motion.div 
               animate={{ y: [0, -10, 0] }}
               transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
-              className="absolute -top-6 -right-6 z-20 w-48 h-48 rounded-3xl overflow-hidden shadow-2xl ring-4 ring-white/20 rotate-6"
+              className="absolute -top-6 -right-6 z-20 w-48 h-48 rounded-3xl overflow-hidden shadow-2xl ring-4 ring-white/20 rotate-6 cursor-pointer hover:rotate-0 transition-transform duration-500"
+              onClick={() => toast({ title: "Balance Achieved", description: "EDBalance helps you find the middle ground between restrictive dieting and unhealthy habits." })}
             >
               <img src={healthHero} alt="Health balance" className="w-full h-full object-cover" />
             </motion.div>
@@ -262,6 +295,35 @@ export default function Home() {
       <footer className="mt-auto py-12 text-white/40 text-sm font-medium">
         © 2025 EDBalance • Your Intelligent Health Co-Pilot
       </footer>
+
+      {/* Info Modals */}
+      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+        <DialogContent className="sm:max-w-[425px] rounded-[2rem] border-0 shadow-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-black text-[#008080]">
+              {modalType === "how-it-works" && "How It Works"}
+              {modalType === "resources" && "Learning Resources"}
+              {modalType === "signin" && "Join the Community"}
+            </DialogTitle>
+            <DialogDescription className="text-slate-600 text-lg">
+              {modalType === "how-it-works" && "We use AI to cross-reference ingredient lists with a database of verified nutritional research. No data dumping, just clarity."}
+              {modalType === "resources" && "Explore our library of guides on identifying 'hidden' additives and understanding the psychology of food marketing."}
+              {modalType === "signin" && "Create an account to save your favorite analyses, compare products, and receive weekly health insights."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end pt-4">
+            <Button 
+              className="bg-[#008080] hover:bg-[#006666] rounded-xl px-8"
+              onClick={() => {
+                setIsModalOpen(false);
+                toast({ title: "Feature coming soon!", description: "We're currently in prototype mode. Stay tuned!" });
+              }}
+            >
+              Explore More
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
