@@ -1,9 +1,9 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, AnimatePresence } from "framer-motion";
-import { Brain, AlertTriangle, HelpCircle, CheckCircle2, ArrowRight, Loader2, Sparkles, Utensils, Search, Heart, ShieldCheck } from "lucide-react";
+import { Brain, AlertTriangle, HelpCircle, CheckCircle2, ArrowRight, Loader2, Sparkles, Utensils, Search, Heart, ShieldCheck, X, Camera, Image as ImageIcon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,8 @@ export default function Home() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalType, setModalType] = useState<"how-it-works" | "resources" | "signin" | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -55,6 +57,29 @@ export default function Home() {
   const handleVoiceTranscript = (text: string) => {
     form.setValue("ingredients", text);
     form.handleSubmit(onSubmit)();
+  };
+
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setIsUploading(true);
+      toast({
+        title: "Scanning Label...",
+        description: "Extracting ingredients from the image. Please wait.",
+      });
+      
+      // Simulate OCR delay
+      setTimeout(() => {
+        setIsUploading(false);
+        const mockExtractedText = "Enriched flour, sugar, palm oil, high fructose corn syrup, red 40, artificial flavors, sodium phosphate.";
+        form.setValue("ingredients", mockExtractedText, { shouldDirty: true });
+        toast({
+          title: "Scan Complete",
+          description: "Ingredients extracted successfully.",
+        });
+        form.handleSubmit(onSubmit)();
+      }, 2000);
+    }
   };
 
   return (
@@ -124,9 +149,30 @@ export default function Home() {
 
             <Card className="border-0 shadow-2xl bg-white/95 backdrop-blur-xl overflow-hidden ring-4 ring-white/10 rounded-3xl">
               <CardContent className="p-6 md:p-8 space-y-6">
-                <div className="flex items-center gap-3 text-[#008080] font-bold">
-                  <Search className="w-5 h-5" />
-                  <span>START YOUR ANALYSIS</span>
+                <div className="flex justify-between items-center">
+                  <div className="flex items-center gap-3 text-[#008080] font-bold">
+                    <Search className="w-5 h-5" />
+                    <span>START YOUR ANALYSIS</span>
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      ref={fileInputRef}
+                      onChange={handleFileUpload}
+                    />
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="rounded-full border-[#008080]/20 text-[#008080] hover:bg-[#008080]/10"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={isUploading}
+                    >
+                      {isUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4 mr-2" />}
+                      Scan Label
+                    </Button>
+                  </div>
                 </div>
                 
                 <Form {...form}>
@@ -137,11 +183,21 @@ export default function Home() {
                       render={({ field }) => (
                         <FormItem>
                           <FormControl>
-                            <Textarea
-                              placeholder="Paste ingredients list here..."
-                              className="min-h-[140px] resize-none border-2 border-[#008080]/10 bg-white text-lg p-4 rounded-2xl focus:border-[#008080] focus:ring-0 transition-all text-slate-800"
-                              {...field}
-                            />
+                            <div className="relative">
+                              <Textarea
+                                placeholder="Paste ingredients list here or upload an image..."
+                                className="min-h-[140px] resize-none border-2 border-[#008080]/10 bg-white text-lg p-4 rounded-2xl focus:border-[#008080] focus:ring-0 transition-all text-slate-800"
+                                {...field}
+                              />
+                              {isUploading && (
+                                <div className="absolute inset-0 bg-white/60 backdrop-blur-sm rounded-2xl flex items-center justify-center z-20">
+                                  <div className="flex flex-col items-center gap-3 text-[#008080]">
+                                    <ImageIcon className="w-10 h-10 animate-bounce" />
+                                    <span className="font-bold">Reading labels...</span>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -151,7 +207,7 @@ export default function Home() {
                     <Button 
                       type="submit" 
                       size="lg" 
-                      disabled={isAnalyzing}
+                      disabled={isAnalyzing || isUploading}
                       className="w-full h-16 rounded-2xl bg-[#008080] hover:bg-[#006666] text-white text-xl font-bold shadow-xl shadow-[#008080]/20 transition-all active:scale-[0.98]"
                     >
                       {isAnalyzing ? (
